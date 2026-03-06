@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Best Friend Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .hidden { display: none !important; }
+        .choice-btn { transition: all 0.2s; }
+        .choice-btn:hover { border-color: #3b82f6; background-color: #eff6ff; }
+        .choice-btn.selected { border-color: #3b82f6; background-color: #eff6ff; box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.2); }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 font-sans min-h-screen flex justify-center">
+
+    <!-- Main App Container -->
+    <div class="w-full max-w-md bg-white shadow-2xl min-h-screen relative overflow-hidden flex flex-col">
+        
+        <!-- Screens Wrapper (Takes all space except the Ad at the bottom) -->
+        <div class="flex-1 flex flex-col">
+            
+            <!-- Screen 1: Home (Create Quiz) -->
+            <div id="screen-home" class="screen flex-1 flex flex-col items-center justify-center p-6 bg-gradient-to-br from-amber-50 to-orange-50 hidden">
+                <div class="text-center w-full">
+                    <div class="text-5xl mb-4">👑</div>
+                    <h1 class="text-3xl font-extrabold mb-2">Best Friend Quiz</h1>
+                    <p class="text-slate-500 mb-8">Dare your friends to prove how well they know you!</p>
+                    <input type="text" id="creator-name" placeholder="Enter your name" class="w-full px-6 py-4 text-lg border-2 border-slate-200 rounded-2xl mb-4 text-center outline-none focus:border-amber-500">
+                    <button onclick="startCreate()" class="w-full bg-gradient-to-r from-amber-500 to-orange-500 text-white px-8 py-4 rounded-2xl text-lg font-bold shadow-lg">Create Your Quiz</button>
+                </div>
+            </div>
+
+            <!-- Screen 2: Home (Take Quiz) -->
+            <div id="screen-take-home" class="screen flex-1 flex flex-col items-center justify-center p-6 bg-gradient-to-br from-indigo-50 to-purple-50 hidden">
+                <div class="text-center w-full">
+                    <div class="text-5xl mb-4">🎮</div>
+                    <h1 class="text-3xl font-extrabold mb-2"><span id="display-creator-name"></span>'s Quiz</h1>
+                    <p class="text-slate-500 mb-8">How well do you know them?</p>
+                    <input type="text" id="friend-name" placeholder="Enter your name" class="w-full px-6 py-4 text-lg border-2 border-slate-200 rounded-2xl mb-4 text-center outline-none focus:border-indigo-500">
+                    <button onclick="startTake()" class="w-full bg-slate-900 text-white px-8 py-4 rounded-2xl text-lg font-bold shadow-lg">Start Quiz</button>
+                </div>
+            </div>
+
+            <!-- Screen 3: Choose Language -->
+            <div id="screen-lang" class="screen flex-1 flex flex-col items-center justify-center p-6 bg-gradient-to-br from-blue-50 to-cyan-50 hidden">
+                <div class="text-center w-full">
+                    <div class="text-5xl mb-4">🌍</div>
+                    <h1 class="text-3xl font-extrabold mb-2">Choose Language</h1>
+                    <p class="text-slate-500 mb-8">Select your preferred language</p>
+                    <div class="grid grid-cols-2 gap-4">
+                        <button onclick="selectLang('english')" class="bg-white border-2 border-slate-200 px-4 py-6 rounded-2xl text-lg font-bold hover:border-blue-500 hover:bg-blue-50">English</button>
+                        <button onclick="selectLang('bangla')" class="bg-white border-2 border-slate-200 px-4 py-6 rounded-2xl text-lg font-bold hover:border-blue-500 hover:bg-blue-50">বাংলা</button>
+                        <button onclick="selectLang('hindi')" class="bg-white border-2 border-slate-200 px-4 py-6 rounded-2xl text-lg font-bold hover:border-blue-500 hover:bg-blue-50">हिंदी</button>
+                        <button onclick="selectLang('hinglish')" class="bg-white border-2 border-slate-200 px-4 py-6 rounded-2xl text-lg font-bold hover:border-blue-500 hover:bg-blue-50">Hinglish</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Screen 4: Quiz Questions -->
+            <div id="screen-quiz" class="screen flex-1 flex flex-col bg-slate-50 hidden">
+                <div class="px-6 py-6 bg-white border-b border-slate-200">
+                    <div class="flex justify-between text-sm font-bold text-slate-500 mb-2">
+                        <span id="question-counter">Question 1 of 10</span>
+                    </div>
+                    <div class="w-full bg-slate-200 h-2 rounded-full">
+                        <div id="progress-bar" class="bg-blue-500 h-full rounded-full transition-all" style="width: 10%"></div>
+                    </div>
+                </div>
+                <div class="flex-1 px-6 py-8 flex flex-col justify-center">
+                    <h2 id="question-text" class="text-2xl font-bold text-slate-900 mb-8 text-center">Question goes here?</h2>
+                    <div id="choices-container" class="space-y-4">
+                        <!-- Choices will be injected here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Screen 5: Share Link -->
+            <div id="screen-share" class="screen flex-1 flex flex-col items-center justify-center p-6 bg-slate-50 hidden">
+                <div class="w-full bg-white rounded-3xl shadow-xl p-8 text-center">
+                    <div class="text-5xl mb-4">🔗</div>
+                    <h1 class="text-2xl font-bold mb-2">Quiz Created!</h1>
+                    <p class="text-slate-500 mb-6">Share this link with your friends.</p>
+                    <input type="text" id="share-link" readonly class="w-full px-4 py-3 bg-slate-100 border border-slate-200 rounded-xl mb-4 text-sm text-center outline-none">
+                    <button onclick="copyLink()" class="w-full bg-green-500 text-white px-6 py-4 rounded-xl font-bold mb-3 shadow-lg shadow-green-500/30">Copy Link</button>
+                    <button onclick="shareWhatsApp()" class="w-full bg-[#25D366] text-white px-6 py-4 rounded-xl font-bold shadow-lg shadow-green-500/30">Share on WhatsApp</button>
+                </div>
+            </div>
+
+            <!-- Screen 6: Result -->
+            <div id="screen-result" class="screen flex-1 flex flex-col items-center justify-center p-6 bg-slate-50 hidden">
+                <div class="w-full bg-white rounded-3xl shadow-xl p-8 text-center">
+                    <div class="text-6xl mb-4">🏆</div>
+                    <h1 class="text-3xl font-extrabold mb-2">Your Score</h1>
+                    <div class="text-6xl font-black text-indigo-600 mb-6"><span id="final-score">0</span>/10</div>
+                    <p id="result-message" class="text-slate-500 mb-8 font-medium">Great job!</p>
+                    <button onclick="window.location.href = window.location.pathname" class="w-full bg-slate-900 text-white px-6 py-4 rounded-xl font-bold shadow-lg">Create Your Own Quiz</button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Adsterra Ad Container (Always at the bottom, never overlaps) -->
+        <div class="w-full bg-slate-50 border-t border-slate-200 flex justify-center items-center py-2 mt-auto overflow-hidden" style="min-height: 76px;">
+            <script>
+                atOptions = {
+                    'key' : 'efaba9ee76a6ac729f647e353fc81c2c',
+                    'format' : 'iframe',
+                    'height' : 60,
+                    'width' : 468,
+                    'params' : {}
+                };
+            </script>
+            <script src="https://www.highperformanceformat.com/efaba9ee76a6ac729f647e353fc81c2c/invoke.js"></script>
+        </div>
+
+    </div>
+
+    <script>
+        // --- Quiz Data (4 Languages) ---
+        const QUESTIONS = {
+            english: [
+                { q: "What is my favorite color?", c: ["Black", "Blue", "Red", "White"] },
+                { q: "What is my favorite food?", c: ["Pizza", "Burger", "Biryani", "Pasta"] },
+                { q: "Where would I love to travel?", c: ["Mountains", "Beaches", "City", "Forest"] },
+                { q: "What is my favorite season?", c: ["Summer", "Winter", "Monsoon", "Spring"] },
+                { q: "What do I do in my free time?", c: ["Sleep", "Watch Movies", "Play Games", "Read"] },
+                { q: "What is my favorite drink?", c: ["Tea", "Coffee", "Juice", "Cold Drink"] },
+                { q: "What kind of movies do I like?", c: ["Action", "Comedy", "Horror", "Romantic"] },
+                { q: "Am I a morning person or night owl?", c: ["Morning Person", "Night Owl", "Both", "None"] },
+                { q: "What is my dream pet?", c: ["Dog", "Cat", "Bird", "Fish"] },
+                { q: "What is my favorite dessert?", c: ["Ice Cream", "Cake", "Chocolate", "Sweets"] }
+            ],
+            bangla: [
+                { q: "আমার প্রিয় রং কী?", c: ["কালো", "নীল", "লাল", "সাদা"] },
+                { q: "আমার প্রিয় খাবার কী?", c: ["পিজ্জা", "বার্গার", "বিরিয়ানি", "পাস্তা"] },
+                { q: "আমি কোথায় ঘুরতে যেতে পছন্দ করি?", c: ["পাহাড়", "সমুদ্র সৈকত", "শহর", "জঙ্গল"] },
+                { q: "আমার প্রিয় ঋতু কোনটি?", c: ["গ্রীষ্ম", "শীত", "বর্ষা", "বসন্ত"] },
+                { q: "অবসর সময়ে আমি কী করি?", c: ["ঘুমাই", "সিনেমা দেখি", "গেম খেলি", "বই পড়ি"] },
+                { q: "আমার প্রিয় পানীয় কী?", c: ["চা", "কফি", "জুস", "কোল্ড ড্রিংক"] },
+                { q: "আমি কোন ধরনের সিনেমা পছন্দ করি?", c: ["অ্যাকশন", "কমেডি", "হরর", "রোমান্টিক"] },
+                { q: "আমি কি সকালে উঠতে পছন্দ করি নাকি রাত জাগতে?", c: ["সকালে ওঠা", "রাত জাগা", "দুটোই", "কোনোটিই নয়"] },
+                { q: "আমার স্বপ্নের পোষা প্রাণী কী?", c: ["কুকুর", "বিড়াল", "পাখি", "মাছ"] },
+                { q: "আমার প্রিয় মিষ্টি খাবার কী?", c: ["আইসক্রিম", "কেক", "চকলেট", "মিষ্টি"] }
+            ],
+            hindi: [
+                { q: "मेरा पसंदीदा रंग क्या है?", c: ["काला", "नीला", "लाल", "सफेद"] },
+                { q: "मेरा पसंदीदा खाना क्या है?", c: ["पिज्जा", "बर्गर", "बिरयानी", "पास्ता"] },
+                { q: "मुझे कहाँ घूमना पसंद है?", c: ["पहाड़", "समुद्र तट", "शहर", "जंगल"] },
+                { q: "मेरा पसंदीदा मौसम कौन सा है?", c: ["गर्मी", "सर्दी", "मानसून", "वसंत"] },
+                { q: "मैं खाली समय में क्या करता हूँ?", c: ["सोता हूँ", "फिल्में देखता हूँ", "गेम खेलता हूँ", "पढ़ता हूँ"] },
+                { q: "मेरा पसंदीदा पेय क्या है?", c: ["चाय", "कॉफी", "जूस", "कोल्ड ड्रिंक"] },
+                { q: "मुझे किस तरह की फिल्में पसंद हैं?", c: ["एक्शन", "कॉमेडी", "हॉरर", "रोमांटिक"] },
+                { q: "क्या मैं सुबह जल्दी उठने वाला व्यक्ति हूँ या रात में जागने वाला?", c: ["सुबह उठने वाला", "रात में जागने वाला", "दोनों", "कोई नहीं"] },
+                { q: "मेरा सपनों का पालतू जानवर कौन सा है?", c: ["कुत्ता", "बिल्ली", "पक्षी", "मछली"] },
+                { q: "मेरी पसंदीदा मिठाई क्या है?", c: ["आइसक्रीम", "केक", "चॉकलेट", "मिठाई"] }
+            ],
+            hinglish: [
+                { q: "Mera favorite color kya hai?", c: ["Black", "Blue", "Red", "White"] },
+                { q: "Mera favorite food kya hai?", c: ["Pizza", "Burger", "Biryani", "Pasta"] },
+                { q: "Mujhe kahan ghumna pasand hai?", c: ["Mountains", "Beaches", "City", "Forest"] },
+                { q: "Mera favorite season kaun sa hai?", c: ["Summer", "Winter", "Monsoon", "Spring"] },
+                { q: "Main free time mein kya karta hu?", c: ["Sota hu", "Movies dekhta hu", "Games khelta hu", "Padhta hu"] },
+                { q: "Mera favorite drink kya hai?", c: ["Chai", "Coffee", "Juice", "Cold Drink"] },
+                { q: "Mujhe kis tarah ki movies pasand hai?", c: ["Action", "Comedy", "Horror", "Romantic"] },
+                { q: "Kya main morning person hu ya night owl?", c: ["Morning Person", "Night Owl", "Dono", "Koi nahi"] },
+                { q: "Mera dream pet kaun sa hai?", c: ["Dog", "Cat", "Bird", "Fish"] },
+                { q: "Meri favorite sweet dish kya hai?", c: ["Ice Cream", "Cake", "Chocolate", "Sweets"] }
+            ]
+        };
+
+        // --- State Variables ---
+        let mode = 'create'; // 'create' or 'take'
+        let creatorName = '';
+        let friendName = '';
+        let selectedLang = 'english';
+        let currentStep = 0;
+        let answers = [];
+        let correctAnswers = [];
+
+        // --- Initialization ---
+        function init() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const qData = urlParams.get('q');
+            
+            if (qData) {
+                try {
+                    // Decode the quiz data from URL
+                    const decoded = JSON.parse(decodeURIComponent(atob(qData)));
+                    mode = 'take';
+                    creatorName = decoded.n;
+                    correctAnswers = decoded.a;
+                    
+                    document.getElementById('display-creator-name').innerText = creatorName;
+                    showScreen('screen-take-home');
+                } catch (e) {
+                    alert('Invalid Quiz Link!');
+                    showScreen('screen-home');
+                }
+            } else {
+                showScreen('screen-home');
+            }
+        }
+
+        // --- Navigation ---
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        // --- Actions ---
+        function startCreate() {
+            const nameInput = document.getElementById('creator-name').value.trim();
+            if (!nameInput) return alert('Please enter your name');
+            creatorName = nameInput;
+            showScreen('screen-lang');
+        }
+
+        function startTake() {
+            const nameInput = document.getElementById('friend-name').value.trim();
+            if (!nameInput) return alert('Please enter your name');
+            friendName = nameInput;
+            showScreen('screen-lang');
+        }
+
+        function selectLang(lang) {
+            selectedLang = lang;
+            currentStep = 0;
+            answers = [];
+            showScreen('screen-quiz');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const qData = QUESTIONS[selectedLang][currentStep];
+            document.getElementById('question-counter').innerText = `Question ${currentStep + 1} of 10`;
+            document.getElementById('progress-bar').style.width = `${((currentStep + 1) / 10) * 100}%`;
+            document.getElementById('question-text').innerText = qData.q;
+            
+            const container = document.getElementById('choices-container');
+            container.innerHTML = '';
+            
+            qData.c.forEach((choice, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'choice-btn w-full text-left px-6 py-4 rounded-2xl border-2 border-slate-200 bg-white text-lg font-medium text-slate-700';
+                btn.innerText = choice;
+                btn.onclick = () => handleAnswer(index);
+                container.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(index) {
+            answers[currentStep] = index;
+            
+            // Visual feedback
+            const btns = document.querySelectorAll('.choice-btn');
+            btns.forEach(b => b.classList.remove('selected'));
+            btns[index].classList.add('selected');
+
+            setTimeout(() => {
+                if (currentStep < 9) {
+                    currentStep++;
+                    renderQuestion();
+                } else {
+                    finishQuiz();
+                }
+            }, 300);
+        }
+
+        function finishQuiz() {
+            if (mode === 'create') {
+                // Generate shareable link
+                const dataToEncode = { n: creatorName, a: answers };
+                const encoded = btoa(encodeURIComponent(JSON.stringify(dataToEncode)));
+                const link = window.location.origin + window.location.pathname + '?q=' + encoded;
+                
+                document.getElementById('share-link').value = link;
+                showScreen('screen-share');
+            } else {
+                // Calculate score
+                let score = 0;
+                for (let i = 0; i < 10; i++) {
+                    if (answers[i] === correctAnswers[i]) score++;
+                }
+                
+                document.getElementById('final-score').innerText = score;
+                
+                let msg = "";
+                if(score === 10) msg = "Perfect! You are true best friends! 🎉";
+                else if(score >= 7) msg = "Awesome! You know them very well! 👏";
+                else if(score >= 4) msg = "Not bad, but you can do better! 👍";
+                else msg = "Oops! Do you even know them? 😅";
+                
+                document.getElementById('result-message').innerText = msg;
+                showScreen('screen-result');
+            }
+        }
+
+        function copyLink() {
+            const linkInput = document.getElementById('share-link');
+            linkInput.select();
+            document.execCommand('copy');
+            alert('Link copied to clipboard!');
+        }
+
+        function shareWhatsApp() {
+            const link = document.getElementById('share-link').value;
+            const text = `Hey! I created a quiz to see how well you know me. Take it here: ${link}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+        }
+
+        // Start the app
+        init();
+    </script>
+</body>
+</html>
